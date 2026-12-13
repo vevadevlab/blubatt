@@ -1,0 +1,4 @@
+.codegraph/
+dist/
+*.syso
+windows/*.exe

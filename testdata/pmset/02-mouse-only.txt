@@ -1,0 +1,3 @@
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=1000001)	80%; AC attached; not charging present: true
+ -MX Anywhere3SB (id=1000002)	95%; 

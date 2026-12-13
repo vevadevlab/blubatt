@@ -1,0 +1,1 @@
+實機 AirPods 在文字版只出現兩行（一行名稱空白的 ` - (id=…)` 與 `AirPods Pro`），沒有 Case／Left／Right 三行；Case/Left/Right 要看 -xml 版。本檔即原始樣本完整 6 行，逐字保留，僅 id 重編。

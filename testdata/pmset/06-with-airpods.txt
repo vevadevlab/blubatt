@@ -1,0 +1,6 @@
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=1000001)	80%; AC attached; not charging present: true
+ -MX Anywhere3SB (id=1000002)	95%; 
+ - (id=1000003)	100%; discharging present: true
+ -AirPods Pro (id=1000004)	100%; charging; 0:00 remaining present: true
+ -MX KEYS S (id=1000005)	80%; 

@@ -1,0 +1,46 @@
+Third-party notices for blubatt
+
+This project depends on the following third-party software at build time (Windows build only; the macOS build uses only system frameworks).
+
+golang.org/x/sys v0.50.0 (BSD 3-Clause)
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+----
+
+Build tool (not bundled, not distributed): go-winres (github.com/tc-hib/go-winres), used by windows/build.sh to embed the icon, version info and manifest.
+
+Protocol reference (no code copied; format facts only): the HID++ 2.0 packet layout and battery features were cross-checked against the open-source Solaar project (pwr-Solaar/Solaar, GPL-2.0).
+
+----
+
+Trademarks: blubatt is an independent project and is not affiliated with,
+sponsored by or endorsed by Logitech. Logitech, Logi, Logi Options+ and the
+product names mentioned in this repository are trademarks of their respective
+owners and are used only to identify compatible devices.

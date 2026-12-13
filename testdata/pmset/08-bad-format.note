@@ -1,0 +1,1 @@
+由 01-both-connected 衍生：刪除第一行 `Now drawing from 'AC Power'`，保留其餘三行（InternalBattery、滑鼠、鍵盤）。模擬缺少標頭行的格式異常，預期解析結果為 `?`。
