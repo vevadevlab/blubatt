@@ -35,10 +35,10 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 
 ## 支援範圍
 
-- **只支援藍牙直連。** 依原始碼，blubatt 只列舉藍牙裝置（Windows）或讀取系統的配件清單（macOS）；透過 Logi Bolt 或 Unifying 接收器連線的裝置沒有測過，預期不會顯示。
+- **只支援藍牙直連。** blubatt 只找藍牙裝置（Windows）或讀取系統的配件清單（macOS）；透過 Logi Bolt 或 Unifying 接收器連線的裝置沒有測過，預期不會顯示。
 - **實測機型**：MX Keys S、MX Anywhere 3S、K850、M720 Triathlon。
 - **其他機型**：blubatt 用裝置名稱判斷鍵盤或滑鼠（名稱含 Keys、Keyboard、Mouse、Anywhere、Master，或是 K、M 加數字開頭）。名稱符合的其他藍牙鍵盤、滑鼠（包含其他廠牌）也可能顯示，但沒有測過；名稱不符合的不會顯示。耳機、手寫筆等其他裝置不顯示。
-- **系統**：Windows 10／11，64 位元（只在 Windows 11 實測）。macOS 版沒有在原始碼中設定最低版本，實測的 macOS 版本沒有記錄。
+- **系統**：Windows 10／11，64 位元（只在 Windows 11 實測）。macOS 版在自己的 Mac 上建置後使用；實測的 macOS 版本沒有記錄。
 - 不需要安裝 Logi Options+，也可以和它同時執行（在上述四款裝置、Windows 上實測）。blubatt 只讀電量，不讀寫 Logi Options+ 的檔案，也不改裝置設定。
 
 ## 安裝
@@ -49,11 +49,11 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 
 需要：Go 1.27.4 以上、[go-winres](https://github.com/tc-hib/go-winres)，以及能執行 bash 的環境（建置腳本只在 Linux 上實測）。
 
-1. 建置：`cd windows && ./build.sh`，產出 `dist/blubatt.exe`。
-2. 把 `dist/blubatt.exe` 和 `windows/install.ps1` 放進 Windows 電腦的同一個資料夾。
+1. 建置：`cd windows && ./build.sh`，產物在倉庫根目錄的 `dist/`：`blubatt.exe`，以及回報問題時用的 `blubatt-console.exe`。
+2. 把 `dist/blubatt.exe`、`windows/install.ps1`、`windows/uninstall.ps1` 放進 Windows 電腦的同一個資料夾。
 3. 從開始功能表開啟「Windows PowerShell」，在那個資料夾執行：
    `powershell -ExecutionPolicy Bypass -File .\install.ps1`
-   請不要用其他應用程式內建的終端機執行，原因見 `windows/DEPLOY.md`。
+   請不要用其他應用程式內建的終端機執行，原因見 [windows/DEPLOY.md](windows/DEPLOY.md)。
 4. 只需要做一次：到「設定＞個人化＞工作列＞其他系統匣圖示」，把 blubatt 的兩個項目都打開。圖示順序可以直接在工作列上拖曳，Windows 會記住。
 
 安裝不需要系統管理員權限，之後登入會自動啟動。
@@ -66,7 +66,7 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 2. 建置：`bash macos/build.sh <輸出目錄>`
 3. 安裝：`bash macos/install.sh <輸出目錄>`
 
-程式會裝到 `~/Applications/`，之後開機自動啟動，不需要管理員權限，也不會跳出權限要求（依設計文件，未在各版本逐一實測）。
+程式會裝到 `~/Applications/`，之後開機自動啟動，不需要管理員權限。blubatt 只讀系統已有的電量資訊，不需要藍牙、輔助使用等任何權限。macOS 13 以上在安裝時會跳一次「已加入背景項目」的系統通知，這是開機自動啟動的正常提示。
 
 ### 裝好之後
 
@@ -74,13 +74,13 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 - 結束程式：Windows 在圖示上按右鍵選「結束 blubatt」；macOS 點選單列上的電量，選「結束 blubatt」。
 - 移除：Windows 執行 `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`；macOS 執行 `bash macos/uninstall.sh`。兩者都會移除程式與開機自動啟動的設定。
 
-完整步驟與驗證方式見 `windows/DEPLOY.md`、`macos/DEPLOY.md`。
+完整步驟與驗證方式見 [windows/DEPLOY.md](windows/DEPLOY.md)、[macos/DEPLOY.md](macos/DEPLOY.md)。
 
 ## 常見狀況
 
 | 狀況 | 原因與做法 |
 |---|---|
-| Windows 重開機後沒看到圖示 | Windows 會把開機啟動的程式錯開執行，登入後大約 4 分鐘圖示才出現。 |
+| Windows 重開機後沒看到圖示 | Windows 會把開機啟動的程式錯開執行，登入後可能要等幾分鐘圖示才出現（實測約 4 分鐘）。 |
 | Windows 裝好了，系統匣沒有圖示 | 確認「其他系統匣圖示」裡兩個項目都已打開，且鍵鼠連在這台電腦上。 |
 | macOS 選單列沒有顯示 | 沒有連線的鍵鼠時本來就不顯示。如果有用選單列收合工具（Thaw、Bartender、Ice 等），把 blubatt 設成「永遠顯示」。 |
 | 顯示 `F` | 電量 100%（只有 Windows 版）。 |
@@ -88,18 +88,22 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 | 數字和另一台電腦或 Logi Options+ 顯示的不一樣 | 電量由裝置與作業系統各自更新，時間點不同。macOS 在裝置連線期間不會更新數值，重新連線後才刷新。 |
 | Windows 找不到圖示可以結束程式 | 在 PowerShell 執行 `taskkill /im blubatt.exe`。 |
 
-回報問題時請附上：Windows 版 `blubatt-console.exe --dump` 的輸出，或 macOS 的 `pmset -g accps` 輸出，以及裝置型號與作業系統版本。輸出內容包含裝置名稱，如果你替裝置取過名字，貼出來前請先看一眼。
+回報問題時請附上：Windows 版 `blubatt-console.exe --dump` 的輸出，或 macOS 的 `pmset -g accps` 輸出，以及裝置型號與作業系統版本。Windows 的輸出會列出這台電腦上所有回報電量的藍牙裝置名稱（不只鍵盤、滑鼠，也包含沒連線的）；macOS 的輸出會列出系統電源清單中的所有項目，包含這台 Mac 的電池與其他配件（例如耳機）。貼出來之前請先看一眼，把不想公開的名稱刪掉。
 
 ## 已知限制
 
-- 只支援藍牙直連；Logi Bolt、Unifying 接收器未驗證（見上）。
+刻意不做的：
+
 - 不顯示是否正在充電，也沒有低電量通知（低電量時只有圖示變紅或加警示符號）。
-- K850、M720：Windows 版直接向裝置查詢，得到的是分級值（例如 50，下一級 20），不是連續百分比。macOS 版用的是系統提供的數值，這兩款在 Mac 上可能顯示偏高（沒有驗證）。
-- MX Keys S、MX Anywhere 3S 的 HID++ 讀值沒有驗證；這兩款在 Windows 上使用的是系統提供的標準電量，實測與設定頁一致。
-- Windows 版每 15 秒向裝置查詢一次電量，對裝置耗電的影響沒有量測過。
-- Windows 版電量 100% 顯示為 `F`，不是錯誤代碼。
-- 程式沒有程式碼簽章，也沒有公證。自己建置、在本機安裝不受影響；如果執行檔是從別處下載或由別人傳來的，Windows SmartScreen 或 macOS Gatekeeper 可能會擋下。
 - 沒有自動更新；要更新就重新建置、重新執行安裝腳本。
+- 程式沒有程式碼簽章，也沒有公證。自己建置、在本機安裝不受影響；如果執行檔是從別處下載或由別人傳來的，Windows SmartScreen 或 macOS Gatekeeper 可能會擋下。
+
+還沒驗證的：
+
+- 透過 Logi Bolt、Unifying 接收器連線的裝置（見「支援範圍」）。
+- K850、M720：Windows 版直接向裝置查詢，得到的是分級值（例如 50，下一級 20），不是連續百分比。macOS 版用的是系統提供的數值，這兩款在 Mac 上可能顯示偏高。
+- MX Keys S、MX Anywhere 3S 的 HID++ 讀值；這兩款在 Windows 上使用的是系統提供的標準電量，實測與設定頁一致。
+- Windows 版每 15 秒向裝置查詢一次電量，對裝置耗電的影響沒有量測過。
 - 睡眠喚醒只測過短時間（Mac 約 10 秒、Windows 約 64 秒），更長時間的睡眠沒測過。
 
 ## 運作方式
@@ -111,22 +115,22 @@ Windows 系統匣（左）與 macOS 選單列（右）：數字為電量百分�
 | 是否連線 | 藍牙裝置的連線屬性 | 裝置有沒有出現在 `pmset` 清單 |
 | 開機自動啟動 | 目前使用者的 `Run` 登錄值 | LaunchAgent |
 
-Windows 版採用 HID++ 的原因：K850、M720 的標準電量屬性固定回報 100，不能用。blubatt 只送出「查功能」與「讀電量」兩種請求，不送任何會改變裝置設定的指令。設計與實測紀錄見 `docs/design.md`。
+Windows 版採用 HID++ 的原因：K850、M720 的標準電量屬性固定回報 100，不能用。blubatt 只送出「查功能」與「讀電量」兩種請求，不送任何會改變裝置設定的指令。設計與實測紀錄見 [docs/design.md](docs/design.md)。
 
 ### 目錄與測試
 
 - `windows/`：Windows 版原始碼、建置與安裝腳本。測試：`cd windows && go test ./...`
-- `macos/`：macOS 版原始碼、建置與安裝腳本。解析測試的執行方式見 `macos/DEPLOY.md`。
+- `macos/`：macOS 版原始碼、建置與安裝腳本。解析測試的執行方式見 [macos/DEPLOY.md](macos/DEPLOY.md)。
 - `testdata/pmset/`：`pmset` 輸出的測試資料（已去識別）。
-- `docs/design.md`：設計與實測紀錄。
+- [docs/design.md](docs/design.md)：設計與實測紀錄。
 
 ## 商標與非官方聲明
 
-blubatt 是獨立的開源專案，不是 Logitech 的產品，與 Logitech 沒有隸屬、贊助或背書關係。Logitech、Logi、Logi Options+、Logitech Flow、MX Keys、MX Anywhere、Logi Bolt、Unifying 是 Logitech 的商標；Windows 是 Microsoft 的商標；macOS、AirPods 是 Apple 的商標。本文提到這些名稱，只是為了說明 blubatt 與哪些產品搭配使用。blubatt 不含 Logitech 的任何程式碼，也不讀寫 Logi Options+ 的檔案。
+blubatt 是獨立的開源專案，不是 Logitech 的產品，與 Logitech 沒有隸屬、贊助或背書關係。Logitech、Logi、Logi Options+、Logitech Flow、MX Keys、MX Anywhere、Logi Bolt、Unifying 及其他 Logitech 產品名稱，是 Logitech 的商標或註冊商標；Windows 是 Microsoft 的商標；macOS、AirPods 是 Apple 的商標；其他名稱屬於各自的所有人。本文提到這些名稱，只是為了說明 blubatt 與哪些產品搭配使用。blubatt 不含 Logitech 的任何程式碼，也不讀寫 Logi Options+ 的檔案。
 
 ## 授權
 
-MIT，Copyright (c) 2026 VEVA DEV contributors，見 `LICENSE`。第三方元件見 `NOTICE`。
+MIT，Copyright (c) 2026 VEVA DEV contributors，見 [LICENSE](LICENSE)。第三方元件見 [NOTICE](NOTICE)。
 
 ## 💛 謝謝你用 blubatt
 
@@ -138,11 +142,7 @@ blubatt 由 VEVA DEV 開發與維護，免費提供。如果它對你有幫助�
 
 **blubatt shows the battery level of your Logitech Bluetooth keyboard and mouse in the Windows system tray or the macOS menu bar.** No need to open Logi Options+ or system settings to check. A device that is not connected to this computer is not shown. No settings, no notifications, no network access; it only reads the battery level and never changes device settings. Free and open source (MIT). The interface and documentation are in Traditional Chinese.
 
-> ### 💛 Support blubatt
->
-> blubatt is free, ad-free and fully open source. If it saves you time and you would like to support us, it means a lot. Supporting is entirely optional; every feature works without it. Thank you.
->
-> **[☕ Buy us a coffee on Ko-fi](https://ko-fi.com/vevadev)**
+blubatt is an unofficial, independent project. It is not affiliated with, sponsored by or endorsed by Logitech.
 
 <img src="assets/blubatt-windows-tray.png" width="240" alt="Windows system tray: one battery-level number each for keyboard and mouse"> <img src="assets/macos-menubar.png" width="284" alt="macOS menu bar: keyboard and mouse icons with battery-level numbers">
 
@@ -151,10 +151,27 @@ Windows system tray (left) and macOS menu bar (right): the numbers are battery p
 - **Bluetooth only.** Devices connected through a Logi Bolt or Unifying receiver have not been tested and are not expected to show up.
 - **Tested with** MX Keys S, MX Anywhere 3S, K850 and M720 Triathlon. Other Bluetooth keyboards and mice may show up if their name matches the built-in rules, but they are untested.
 - **Windows** (10/11, 64-bit; tested on Windows 11 only): one tray icon each for keyboard and mouse, with the percentage drawn on it. `F` means 100%, a red icon means 20% or less, `?` means the level could not be read.
-- **macOS**: keyboard and mouse symbols with the percentage in the menu bar; a warning symbol at 20% or less. No minimum version is set in the source, and the macOS version used for testing was not recorded.
-- **Known limits:** HID++ readings for MX Keys S and MX Anywhere 3S are unverified; the effect of the 15-second battery query on device battery life (Windows) has not been measured.
-- **No prebuilt downloads.** Build from source: see `windows/DEPLOY.md` and `macos/DEPLOY.md` (in Traditional Chinese). The only menu item, "結束 blubatt", means "Quit blubatt".
+- **macOS**: keyboard and mouse symbols with the percentage in the menu bar; a warning symbol at 20% or less. Built and used on your own Mac; the macOS version used for testing was not recorded.
+- **Known limits:** no charging indicator and no low-battery notification; K850 and M720 report coarse levels on Windows (for example 50, then 20) rather than a continuous percentage; HID++ readings for MX Keys S and MX Anywhere 3S are unverified; the effect of the 15-second battery query on device battery life (Windows) has not been measured; the programs are not code-signed and there is no auto-update.
 
-blubatt is an unofficial, independent project. It is not affiliated with, sponsored by or endorsed by Logitech. Logitech, Logi, Logi Options+, Logitech Flow, MX Keys, MX Anywhere, Logi Bolt and Unifying are trademarks of Logitech; Windows is a trademark of Microsoft; macOS and AirPods are trademarks of Apple. They are used here only to say which devices blubatt works with.
+### Install (build from source; there are no prebuilt downloads)
+
+Windows: needs Go 1.27.4 or later, [go-winres](https://github.com/tc-hib/go-winres) and a bash environment (the build script has only been tested on Linux).
+
+1. `cd windows && ./build.sh`. The output goes to `dist/` at the repository root.
+2. Copy `dist/blubatt.exe`, `windows/install.ps1` and `windows/uninstall.ps1` into one folder on the Windows PC.
+3. Open "Windows PowerShell" from the Start menu and run `powershell -ExecutionPolicy Bypass -File .\install.ps1` in that folder.
+4. Once only: Settings > Personalization > Taskbar > Other system tray icons, turn on both blubatt entries.
+
+macOS: needs the Command Line Tools (`xcode-select --install`).
+
+1. `bash macos/build.sh <output folder>`
+2. `bash macos/install.sh <output folder>`
+
+macOS 13 or later shows a one-time "Background Items Added" notification during installation; this is the normal notice for a program that starts at login.
+
+To remove: run `uninstall.ps1` on Windows (same way as `install.ps1`), `bash macos/uninstall.sh` on macOS. The only menu item, "結束 blubatt", means "Quit blubatt". When reporting a problem, run `blubatt-console.exe --dump` (Windows) or `pmset -g accps` (macOS); the output lists the names of all battery-reporting devices on the computer, including ones that are not connected, so remove any names you do not want to share. More detail (in Traditional Chinese): [windows/DEPLOY.md](windows/DEPLOY.md), [macos/DEPLOY.md](macos/DEPLOY.md).
+
+Logitech, Logi, Logi Options+, Logitech Flow, MX Keys, MX Anywhere, Logi Bolt, Unifying and other Logitech product names are trademarks or registered trademarks of Logitech. Windows is a trademark of Microsoft; macOS and AirPods are trademarks of Apple. Other names belong to their respective owners. They are used here only to say which devices blubatt works with.
 
 **[☕ Buy us a coffee on Ko-fi](https://ko-fi.com/vevadev)**

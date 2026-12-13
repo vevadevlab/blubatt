@@ -19,7 +19,7 @@
 
 - Windows：DEVPKEY `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`（電量，Byte）；**`{83DA6326-97A6-4088-9453-A1923F573B29} 15`＝已連線旗標**（四台吻合；關機後 4 秒內翻 False、重連 4 秒內翻 True）；斷線後電量凍結成舊值，故必須先看旗標；`IsPresent`、`AlwaysShowDeviceAsConnected` 不可用。電量值只在改變時才更新。
 - macOS：`pmset -g accps` 有電量；`ioreg`、`system_profiler`、公開 IOKit 都沒有；斷線 8 秒內該行消失；id 不穩用名稱；連線期間電量更新慢（但切換到本機時一出現就帶著當下的值，不需等待）；Flow 切換 Windows↔macOS 兩端反應 2–4 秒、互斥、電量值一致。
-- Windows 標準電量不可全信：K850、M720 的 DEVPKEY 與 GATT 2A19 都回 100，HID++ feature `0x1000` 兩台都回 50（下一級 20、放電中），Options+ 的 K850 低電量紀錄也是 50。兩台都不支援 `0x1001`、`0x1004`。MX 系列的標準電量隨使用變化且與設定頁一致。
+- Windows 標準電量不可全信：K850、M720 的 DEVPKEY 與 GATT 2A19 都回 100，HID++ feature `0x1000` 兩台都回 50（下一級 20、放電中）。兩台都不支援 `0x1001`、`0x1004`。MX 系列的標準電量隨使用變化且與設定頁一致。
 - 排除：Options+／G HUB 私有介面、CoreBluetooth、逆向工程、WinRT。HID++ 原本排除，因上述實測改為 Windows 採用（唯讀）。
 
 ## 設計
@@ -35,7 +35,7 @@
 - 每次輪詢先 `NIM_MODIFY`，失敗就 `NIM_ADD`（解決開機時工作列未就緒、explorer 重啟後圖示消失，取代 `TaskbarCreated` 處理）。每次換圖示對舊 `HICON` 呼叫 `DestroyIcon`（否則約兩週後撞 GDI 上限）。
 - 讀取失敗（列舉出錯）：鍵盤格顯示灰色 `?`，不可偽裝成全部未連線。
 - 單一執行緒：`main` 起始 `runtime.LockOSThread()`；視窗、訊息迴圈、`SetTimer`／`WM_TIMER` 同一執行緒，SetupAPI 在 `WM_TIMER` 內同步呼叫，不開 goroutine。`NOTIFYICONDATAW` 自行定義（`cbSize` 用 `unsafe.Sizeof`）。啟動先 `SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2)`，圖示尺寸用 `GetSystemMetricsForDpi(SM_CXSMICON, dpi)`。
-- 開機自動啟動：HKCU `Run` 登錄值（手動設定一次）。**右鍵選單只有一項「結束 blubatt」**（`TrackPopupMenu`；與 macOS .app 對等）。圖示隱藏時無法點選，結束可用 `taskkill /im blubatt.exe`。
+- 開機自動啟動：HKCU `Run` 登錄值（由安裝腳本寫入）。**右鍵選單只有一項「結束 blubatt」**（`TrackPopupMenu`；與 macOS .app 對等）。圖示隱藏時無法點選，結束可用 `taskkill /im blubatt.exe`。
 - **身份資訊**：以現成工具（如 `go-winres`）把圖示、版本資訊與 manifest（`PerMonitorV2` DPI 感知）嵌入 exe，工作管理員才顯示名稱與圖示；不自己手寫資源檔格式。
 - 診斷：`--dump` 輸出純文字（供回報問題時比對；`-H=windowsgui` 無主控台，收不到輸出就另建除錯版）。
 
@@ -79,7 +79,7 @@
 
 - 儲存庫結構：`windows/`（Go module）、`macos/`（`blubatt.swift`、`build.sh`、`ParseTest.swift`、`Info.plist`、LaunchAgent plist）、`testdata/`；建置產物 `dist/`（加進 `.gitignore`）；Go 版本與 module 路徑寫進 `go.mod`。
 - 名稱規則會讓 Windows 上的 Microsoft Arc Mouse、Bluetooth Keyboard 也符合；接受現狀（同類型取電量較低者，tooltip 顯示裝置名稱），不另比對 VID。
-- Windows exe 固定放 `%LOCALAPPDATA%\blubatt\blubatt.exe`（Win11 釘選設定綁路徑）；開機自啟以 HKCU `Run` 登錄值，步驟寫進部署說明。
+- Windows exe 固定放 `%LOCALAPPDATA%\blubatt\blubatt.exe`（Win11 釘選設定綁路徑）；開機自啟以 HKCU `Run` 登錄值，由安裝腳本寫入。
 - 圖示：內嵌 5×7 點陣字型，依 `SM_CXSMICON` 尺寸放大整數倍；0–99 顯示數字、100 顯示 `F`、`?` 灰底；深灰底白字、≤20% 紅底；以 PNG＋`CreateIconFromResourceEx` 產生（需自定義結構最少）。
 - 錯誤：列舉出錯或讀屬性出現 `ERROR_NOT_FOUND` 以外錯誤＝整次讀取失敗，鍵盤格顯示 `?`；已連線且類型可判斷但電量不在 0–100，該格顯示 `?`。
 - 啟動時立刻讀一次，不等第一次計時器。
