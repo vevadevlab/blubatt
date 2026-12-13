@@ -6,11 +6,11 @@
 
 - 安裝位置：`%LOCALAPPDATA%\blubatt\blubatt.exe`（Win11 的系統匣顯示設定綁這個路徑，不要換位置）
 - 開機自啟：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 的 `blubatt` 值
-- 建置：在 Linux 的 `windows/` 執行 `./build.sh`（需要 Go 與 go-winres），產物在 `dist/`（`blubatt.exe`、`blubatt-console.exe`）
+- 建置：在 Linux 的 `windows/` 執行 `./build.sh`（需要 Go 與 go-winres），產物在倉庫根目錄的 `dist/`（`blubatt.exe`、`blubatt-console.exe`）
 
 ## 安裝
 
-1. 把 `dist\blubatt.exe`、`windows\install.ps1` 放在 Windows 電腦的同一個資料夾。
+1. 把 `dist\blubatt.exe`、`windows\install.ps1`、`windows\uninstall.ps1` 放在 Windows 電腦的同一個資料夾。
 2. PowerShell 執行：`powershell -ExecutionPolicy Bypass -File .\install.ps1`（會先結束舊的、複製、寫入開機自啟、啟動）。
 3. 首次須到 設定＞個人化＞工作列＞其他系統匣圖示，打開 blubatt（兩格都要）。只需設一次。
 4. 驗證安裝成功（在一般 PowerShell／cmd）：
