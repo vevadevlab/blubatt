@@ -29,6 +29,8 @@ Start-Sleep -Milliseconds 500
 
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Remove-ItemProperty -Path $run -Name 'blubatt' -ErrorAction SilentlyContinue
+# Icon style choice
+Remove-Item -Path 'HKCU:\Software\blubatt' -Recurse -Force -ErrorAction SilentlyContinue
 
 $dir = Join-Path $env:LOCALAPPDATA 'blubatt'
 if (Test-Path $dir) { Remove-Item -Path $dir -Recurse -Force }

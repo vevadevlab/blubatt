@@ -78,6 +78,7 @@ type rawDevice struct {
 	ConnectedRaw any   // 旗標屬性不存在時為 nil
 	StdBattery   int   // 系統公布的標準電量
 	HidppBattery int   // HID++ 讀值；未查或失敗為 -1
+	HidppStatus  int   // HID++ 充電狀態原始值；未查或失敗為 -1
 	HidppErr     error // 未查時為 nil
 }
 
@@ -107,7 +108,7 @@ func readRawDevices() ([]rawDevice, error) {
 		}
 		d := rawDevice{BatteryRaw: decodeProp(pt, b)}
 		d.StdBattery = parseBattery(d.BatteryRaw)
-		d.Battery, d.HidppBattery = d.StdBattery, -1
+		d.Battery, d.HidppBattery, d.HidppStatus = d.StdBattery, -1, -1
 
 		pt, b, err = getProp(set, data, &keyConnected)
 		if err == nil {
@@ -132,7 +133,8 @@ func readRawDevices() ([]rawDevice, error) {
 			if err != nil {
 				return nil, fmt.Errorf("讀裝置識別碼失敗：%w", err)
 			}
-			d.HidppBattery, d.HidppErr = readHidppBattery(btAddress(id))
+			d.HidppBattery, d.HidppStatus, d.HidppErr = readHidppBattery(btAddress(id))
+			d.Charge = chargeOf(d.HidppStatus) // 讀取失敗時狀態為 -1，即未充電
 			d.Battery = chooseBattery(d.Name, d.StdBattery, d.HidppBattery, d.HidppErr)
 		}
 		out = append(out, d)

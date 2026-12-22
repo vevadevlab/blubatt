@@ -117,11 +117,11 @@ func hidCall(h windows.Handle) hidppCall {
 	}
 }
 
-// readHidppBattery 找出該藍牙位址的 HID++ 介面並讀電量。
-func readHidppBattery(addr string) (int, error) {
+// readHidppBattery 找出該藍牙位址的 HID++ 介面並讀電量與充電狀態。
+func readHidppBattery(addr string) (percent, status int, err error) {
 	paths, err := windows.CM_Get_Device_Interface_List("", &guidHidInterface, windows.CM_GET_DEVICE_INTERFACE_LIST_PRESENT)
 	if err != nil {
-		return -1, fmt.Errorf("列舉 HID 介面失敗：%w", err)
+		return -1, -1, fmt.Errorf("列舉 HID 介面失敗：%w", err)
 	}
 	for _, p := range paths {
 		if !isLogiPathOf(p, addr) || !isHidppInterface(p) {
@@ -129,10 +129,10 @@ func readHidppBattery(addr string) (int, error) {
 		}
 		h, err := openHID(p, windows.GENERIC_READ|windows.GENERIC_WRITE)
 		if err != nil {
-			return -1, fmt.Errorf("開啟 HID++ 介面失敗：%w", err)
+			return -1, -1, fmt.Errorf("開啟 HID++ 介面失敗：%w", err)
 		}
 		defer windows.CloseHandle(h)
 		return hidppBattery(hidCall(h))
 	}
-	return -1, errors.New("找不到 HID++ 介面")
+	return -1, -1, errors.New("找不到 HID++ 介面")
 }

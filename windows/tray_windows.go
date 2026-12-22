@@ -25,9 +25,12 @@ const (
 
 	timerID      = 1
 	menuQuitID   = 1
+	menuStyleID  = 10 // 加上 Style 值即各樣式的選單 ID
 	smCxSmIcon   = 49
 	idiApp       = 32512
 	mfString     = 0x0000
+	mfChecked    = 0x0008
+	mfPopup      = 0x0010
 	tpmRightBtn  = 0x0002
 	tpmReturnCmd = 0x0100
 
@@ -122,15 +125,18 @@ var (
 
 // 一格系統匣圖示的狀態。
 type trayItem struct {
-	uid   uint32
-	hIcon uintptr // 目前使用的圖示
-	owned bool    // true 表示 hIcon 由我們建立，需 DestroyIcon
+	uid    uint32
+	letter rune    // 「只顯示電池圖形」樣式的代號
+	hIcon  uintptr // 目前使用的圖示
+	owned  bool    // true 表示 hIcon 由我們建立，需 DestroyIcon
 }
 
 var (
 	hwnd     uintptr
-	items    = [2]*trayItem{{uid: 1}, {uid: 2}} // 1 鍵盤、2 滑鼠
-	defIcon  uintptr                            // 系統預設圖示（共用，不可 Destroy）
+	items    = [2]*trayItem{{uid: 1, letter: 'K'}, {uid: 2, letter: 'M'}} // 1 鍵盤、2 滑鼠
+	style    Style
+	ui       texts   // 啟動時依系統顯示語言決定
+	defIcon  uintptr // 系統預設圖示（共用，不可 Destroy）
 	quitting bool
 )
 
@@ -191,7 +197,7 @@ func applySlot(it *trayItem, s Slot, size int) {
 
 	newIcon := uintptr(0)
 	if s.Visible {
-		newIcon = makeIcon(RenderIcon(s, size), size)
+		newIcon = makeIcon(RenderIcon(s, size, style, it.letter), size)
 	}
 	if s.Visible && newIcon != 0 {
 		nid.UFlags |= nifIcon | nifTip
@@ -229,7 +235,7 @@ func applySlot(it *trayItem, s Slot, size int) {
 // refresh 讀取裝置並更新兩格。
 func refresh() {
 	devs, err := ReadDevices()
-	kb, ms := BuildSlots(devs, err)
+	kb, ms := BuildSlots(devs, err, ui)
 	size := iconSize()
 	applySlot(items[0], kb, size)
 	applySlot(items[1], ms, size)
@@ -247,14 +253,30 @@ func deleteAll() {
 	}
 }
 
+func appendMenu(menu, flags, id uintptr, label string) {
+	text, _ := windows.UTF16PtrFromString(label)
+	pAppendMenu.Call(menu, flags, id, uintptr(unsafe.Pointer(text)))
+}
+
 func showMenu() {
 	menu, _, _ := pCreatePopupMenu.Call()
 	if menu == 0 {
 		return
 	}
 	defer pDestroyMenu.Call(menu)
-	text, _ := windows.UTF16PtrFromString("結束 blubatt")
-	pAppendMenu.Call(menu, mfString, menuQuitID, uintptr(unsafe.Pointer(text)))
+	// 子選單隨父選單一起銷毀。
+	sub, _, _ := pCreatePopupMenu.Call()
+	if sub != 0 {
+		for _, s := range []Style{StyleNumber, StyleNumberAndBar, StyleBattery} {
+			flags := uintptr(mfString)
+			if s == style {
+				flags |= mfChecked
+			}
+			appendMenu(sub, flags, menuStyleID+uintptr(s), ui.Styles[s])
+		}
+		appendMenu(menu, mfPopup, sub, ui.Style)
+	}
+	appendMenu(menu, mfString, menuQuitID, ui.Quit)
 
 	var pt point
 	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -263,8 +285,13 @@ func showMenu() {
 		uintptr(pt.X), uintptr(pt.Y), 0, hwnd, 0)
 	pPostMessage.Call(hwnd, wmNull, 0, 0)
 
-	if cmd == menuQuitID {
+	switch {
+	case cmd == menuQuitID:
 		quit()
+	case cmd >= menuStyleID:
+		style = Style(cmd - menuStyleID)
+		saveStyle(style)
+		refresh()
 	}
 }
 
@@ -323,6 +350,8 @@ func runTray() error {
 	defer deleteAll()
 
 	pSetTimer.Call(hwnd, timerID, uintptr(pollInterval/time.Millisecond), 0)
+	style = loadStyle()
+	ui = systemTexts()
 	refresh() // 啟動時立刻讀一次
 
 	var m msg

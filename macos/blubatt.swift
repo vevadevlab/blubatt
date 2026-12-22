@@ -20,16 +20,37 @@ func readPmset() -> MenuTitle {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     var timer: Timer?
+    var style = MenuStyle(stored: UserDefaults.standard.string(forKey: "style"))
+    let styleMenu = NSMenu()
+    let lang = UILanguage(preferred: Locale.preferredLanguages)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "結束 blubatt", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
+        for s in MenuStyle.allCases {
+            let item = NSMenuItem(title: s.label(lang), action: #selector(chooseStyle(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = s.rawValue
+            item.state = s == style ? .on : .off
+            styleMenu.addItem(item)
+        }
+        let styleItem = NSMenuItem(title: lang.styleMenu, action: nil, keyEquivalent: "")
+        styleItem.submenu = styleMenu
+        menu.addItem(styleItem)
+        menu.addItem(NSMenuItem(title: lang.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         statusItem.menu = menu
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: pollInterval, repeats: true) { [weak self] _ in self?.refresh() }
     }
 
+    @objc func chooseStyle(_ sender: NSMenuItem) {
+        style = MenuStyle(stored: sender.representedObject as? String)
+        UserDefaults.standard.set(style.rawValue, forKey: "style")
+        for item in styleMenu.items { item.state = item === sender ? .on : .off }
+        refresh()
+    }
+
     func refresh() {
+        statusItem.button?.toolTip = nil
         switch readPmset() {
         case .hidden:
             statusItem.isVisible = false
@@ -37,7 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItem.button?.title = "?"
             statusItem.isVisible = true
         case .text(let s):
-            statusItem.button?.attributedTitle = renderMenuTitle(s)
+            statusItem.button?.attributedTitle = renderMenuTitle(s, style: style)
+            if style == .battery { statusItem.button?.toolTip = batteryTooltip(s, lang) }
             statusItem.isVisible = true
         }
     }

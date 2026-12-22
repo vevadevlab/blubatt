@@ -23,6 +23,9 @@ func Dump(w io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if _, err := fmt.Fprintf(w, "style=%s\n", loadStyle()); err != nil {
+		return err
+	}
 	for _, r := range raws {
 		hidpp := "-" // 未查
 		if r.HidppErr != nil {
@@ -30,8 +33,12 @@ func Dump(w io.Writer) error {
 		} else if r.HidppBattery >= 0 {
 			hidpp = fmt.Sprint(r.HidppBattery)
 		}
-		if _, err := fmt.Fprintf(w, "name=%q kind=%s connected=%v(%T) battery=%d std=%d(%T) hidpp=%s\n",
-			r.Name, kindText(Classify(r.Name)), r.Connected, r.ConnectedRaw, r.Battery, r.StdBattery, r.BatteryRaw, hidpp); err != nil {
+		status := "-" // 未查、失敗或回覆太短
+		if r.HidppStatus >= 0 {
+			status = fmt.Sprint(r.HidppStatus)
+		}
+		if _, err := fmt.Fprintf(w, "name=%q kind=%s connected=%v(%T) battery=%d std=%d(%T) hidpp=%s charge=%s\n",
+			r.Name, kindText(Classify(r.Name)), r.Connected, r.ConnectedRaw, r.Battery, r.StdBattery, r.BatteryRaw, hidpp, status); err != nil {
 			return err
 		}
 	}

@@ -22,16 +22,20 @@
 
 ## 移除
 
-`powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`（結束行程、刪除開機自啟值與資料夾）。
+`powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`（結束行程、刪除開機自啟值、樣式設定 `HKCU\Software\blubatt` 與資料夾）。
 
 ## 注意
 
 - 不要手動另開第二份 blubatt.exe；要重啟就重跑 `install.ps1`。
 - 圖示隱藏時無法右鍵結束，可用 `taskkill /im blubatt.exe`。
 
+## 樣式與語言
+
+樣式存在 `HKCU\Software\blubatt` 的 `Style`（`number`／`numberAndBar`／`battery`；沒有值＝「數字加電量條」）。選單與滑鼠停留提示的文字依 Windows 顯示語言：中文顯示繁體中文，其他一律英文。
+
 ## 診斷
 
-`blubatt-console.exe --dump`：以純文字列出藍牙節點、連線旗標與電量（顯示值 `battery`、系統標準值 `std`、HID++ 讀值或錯誤 `hidpp`）（正式版沒有主控台，收不到輸出）。
+`blubatt-console.exe --dump`：以純文字列出目前的樣式（第一行 `style=`）、藍牙節點、連線旗標與電量（顯示值 `battery`、系統標準值 `std`、HID++ 讀值或錯誤 `hidpp`、充電狀態原始值 `charge`）（正式版沒有主控台，收不到輸出）。
 
 ## 注意：開機後圖示延遲出現
 

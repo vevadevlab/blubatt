@@ -80,9 +80,16 @@ func TestHidppBattery(t *testing.T) {
 		{"傳輸錯誤", func(byte, byte, ...byte) ([]byte, error) { return nil, errors.New("逾時") }, -1, true},
 	}
 	for _, c := range cases {
-		got, err := hidppBattery(c.call)
+		got, status, err := hidppBattery(c.call)
 		if got != c.want || (err != nil) != c.isErr {
 			t.Errorf("%s: got %d err=%v", c.name, got, err)
+		}
+		wantStatus := 0
+		if c.isErr {
+			wantStatus = -1
+		}
+		if status != wantStatus {
+			t.Errorf("%s: status %d, want %d", c.name, status, wantStatus)
 		}
 	}
 }
@@ -125,5 +132,31 @@ func TestBTAddressAndPath(t *testing.T) {
 	}
 	if isLogiPathOf(p, "f58eba5b6dcd") || isLogiPathOf(p, "") {
 		t.Error("不應相符")
+	}
+}
+
+func TestHidppChargeStatus(t *testing.T) {
+	reply := func(feature uint16, params ...byte) hidppCall {
+		return func(idx, f byte, p ...byte) ([]byte, error) {
+			if idx == 0 {
+				if uint16(p[0])<<8|uint16(p[1]) == feature {
+					return []byte{7, 0, 0}, nil
+				}
+				return []byte{0, 0, 0}, nil
+			}
+			return params, nil
+		}
+	}
+	for _, feature := range []uint16{0x1004, 0x1000} {
+		for status, want := range []Charge{ChargeNone, ChargeCharging, ChargeCharging, ChargeFull, ChargeCharging, ChargeNone, ChargeNone} {
+			_, got, err := hidppBattery(reply(feature, 50, 20, byte(status)))
+			if err != nil || got != status || chargeOf(got) != want {
+				t.Errorf("%04X status %d: got %d charge %d err=%v", feature, status, got, chargeOf(got), err)
+			}
+		}
+		pct, got, err := hidppBattery(reply(feature, 50, 20))
+		if pct != 50 || got != -1 || err != nil || chargeOf(got) != ChargeNone {
+			t.Errorf("%04X 回覆太短: pct=%d status=%d err=%v", feature, pct, got, err)
+		}
 	}
 }

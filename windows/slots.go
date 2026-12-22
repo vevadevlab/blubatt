@@ -3,9 +3,9 @@ package main
 import "strconv"
 
 // BuildSlots 依裝置清單決定鍵盤、滑鼠兩格的呈現。
-func BuildSlots(devs []Device, readErr error) (kb, ms Slot) {
+func BuildSlots(devs []Device, readErr error, t texts) (kb, ms Slot) {
 	if readErr != nil {
-		return Slot{Visible: true, Text: "?", Unknown: true, Tip: "讀取失敗"}, Slot{}
+		return Slot{Visible: true, Text: "?", Unknown: true, Tip: t.ReadFailed}, Slot{}
 	}
 	var kbDevs, msDevs []Device
 	for _, d := range devs {
@@ -19,11 +19,11 @@ func BuildSlots(devs []Device, readErr error) (kb, ms Slot) {
 			msDevs = append(msDevs, d)
 		}
 	}
-	return slotOf(kbDevs), slotOf(msDevs)
+	return slotOf(kbDevs, t), slotOf(msDevs, t)
 }
 
 // slotOf 從同類已連線裝置中取電量最低且有效者。
-func slotOf(devs []Device) Slot {
+func slotOf(devs []Device, t texts) Slot {
 	if len(devs) == 0 {
 		return Slot{}
 	}
@@ -44,10 +44,18 @@ func slotOf(devs []Device) Slot {
 	if d.Battery == 100 {
 		text = "F"
 	}
+	tip := d.Name + " " + strconv.Itoa(d.Battery) + "%"
+	switch d.Charge {
+	case ChargeCharging:
+		tip += " " + t.Charging
+	case ChargeFull:
+		tip += " " + t.Full
+	}
 	return Slot{
 		Visible: true,
 		Text:    text,
-		Low:     d.Battery <= 20,
-		Tip:     d.Name + " " + strconv.Itoa(d.Battery) + "%",
+		Pct:     d.Battery,
+		Charge:  d.Charge,
+		Tip:     tip,
 	}
 }
