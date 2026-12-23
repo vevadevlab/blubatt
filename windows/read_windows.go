@@ -85,7 +85,7 @@ type rawDevice struct {
 func readRawDevices() ([]rawDevice, error) {
 	set, err := windows.SetupDiGetClassDevsEx(nil, "BTHLE", 0, windows.DIGCF_ALLCLASSES|windows.DIGCF_PRESENT, 0, "")
 	if err != nil {
-		return nil, fmt.Errorf("列舉 BTHLE 裝置失敗：%w", err)
+		return nil, fmt.Errorf(say("列舉 BTHLE 裝置失敗：%w", "could not list BTHLE devices: %w"), err)
 	}
 	defer set.Close()
 
@@ -96,7 +96,7 @@ func readRawDevices() ([]rawDevice, error) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("列舉裝置節點失敗：%w", err)
+			return nil, fmt.Errorf(say("列舉裝置節點失敗：%w", "could not enumerate device nodes: %w"), err)
 		}
 
 		pt, b, err := getProp(set, data, &keyBattery)
@@ -104,7 +104,7 @@ func readRawDevices() ([]rawDevice, error) {
 			continue // 沒有電量屬性，不是目標裝置
 		}
 		if err != nil {
-			return nil, fmt.Errorf("讀電量屬性失敗：%w", err)
+			return nil, fmt.Errorf(say("讀電量屬性失敗：%w", "could not read the battery property: %w"), err)
 		}
 		d := rawDevice{BatteryRaw: decodeProp(pt, b)}
 		d.StdBattery = parseBattery(d.BatteryRaw)
@@ -115,7 +115,7 @@ func readRawDevices() ([]rawDevice, error) {
 			d.ConnectedRaw = decodeProp(pt, b)
 			d.Connected = parseBool(d.ConnectedRaw)
 		} else if err != windows.ERROR_NOT_FOUND {
-			return nil, fmt.Errorf("讀連線旗標失敗：%w", err)
+			return nil, fmt.Errorf(say("讀連線旗標失敗：%w", "could not read the connected flag: %w"), err)
 		}
 
 		pt, b, err = getProp(set, data, &keyName)
@@ -124,17 +124,16 @@ func readRawDevices() ([]rawDevice, error) {
 				d.Name = s
 			}
 		} else if err != windows.ERROR_NOT_FOUND {
-			return nil, fmt.Errorf("讀名稱失敗：%w", err)
+			return nil, fmt.Errorf(say("讀名稱失敗：%w", "could not read the device name: %w"), err)
 		}
 
 		// 只對已連線的鍵盤、滑鼠查 HID++。
 		if d.Connected && Classify(d.Name) != KindOther {
 			id, err := windows.SetupDiGetDeviceInstanceId(set, data)
 			if err != nil {
-				return nil, fmt.Errorf("讀裝置識別碼失敗：%w", err)
+				return nil, fmt.Errorf(say("讀裝置識別碼失敗：%w", "could not read the device instance ID: %w"), err)
 			}
-			d.HidppBattery, d.HidppStatus, d.HidppErr = readHidppBattery(btAddress(id))
-			d.Charge = chargeOf(d.HidppStatus) // 讀取失敗時狀態為 -1，即未充電
+			d.HidppBattery, d.HidppStatus, d.Charge, d.HidppErr = readHidppBattery(btAddress(id)) // 讀取失敗時為未充電；0x1000 充電中回 0 時仍保留狀態
 			d.Battery = chooseBattery(d.Name, d.StdBattery, d.HidppBattery, d.HidppErr)
 		}
 		out = append(out, d)

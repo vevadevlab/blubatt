@@ -1,6 +1,6 @@
 # blubatt 設計紀錄
 
-這份文件是開發過程的設計與實測紀錄，給想了解實作或想貢獻的人看；使用方式請看 README。實測機型為 MX Keys S、MX Anywhere 3S、K850、M720 Triathlon；Windows 實測於 Windows 11，macOS 實測版本沒有記錄。
+這份文件是開發過程的設計與實測紀錄，給想了解實作或想貢獻的人看；使用方式請看 README。實測機型為 MX Keys S、MX Anywhere 3S、K850、M720 Triathlon；Windows 實測於 Windows 11，macOS 實測於 27.3.1（Apple 晶片），較早的實測（藍牙開關、睡眠喚醒、登入時自動啟動）在 27.2.1 上進行。
 
 原則：第一性原理。逐項問「拿掉它，需求會壞嗎？」不會壞的就拿掉。
 
@@ -40,21 +40,21 @@
 
 儲存值 `number`／`numberAndBar`／`battery`：Windows 在 `HKCU\Software\blubatt` 的 `Style`（`uninstall.ps1` 移除；`--dump` 第一行印出讀到的值），macOS 在 UserDefaults（`dev.veva.blubatt`）的 `style`（`uninstall.sh` 移除）。缺少或不認得＝`numberAndBar`。啟動時讀一次，選單點選後立即寫入並重畫。
 
-**語言（兩平台）**：啟動時判斷一次。Windows 取使用者偏好的顯示語言第一順位（`GetUserPreferredUILanguages`），macOS 取 `Locale.preferredLanguages` 第一順位；`zh` 開頭用繁體中文，其他（含讀取失敗）用英文。涵蓋選單、樣式名稱、「結束」、tooltip；字串直接寫在程式裡（`windows/text.go`、`macos/Render.swift`），不用多語系框架。`--dump` 與安裝腳本不在範圍。
+**語言（兩平台）**：啟動時判斷一次。Windows 取使用者偏好的顯示語言第一順位（`GetUserPreferredUILanguages`），macOS 取 `Locale.preferredLanguages` 第一順位；`zh` 開頭用繁體中文，其他（含讀取失敗）用英文。涵蓋選單、樣式名稱、「結束」、tooltip；字串直接寫在程式裡（`windows/text.go`、`macos/Render.swift`），不用多語系框架。建置、安裝、移除腳本與錯誤文字（含 `--dump`）同一規則：macOS 腳本讀 `AppleLanguages` 第一順位，PowerShell 讀 `Get-UICulture`，`windows/build.sh` 讀 locale，程式的錯誤文字用 `windows/text.go` 的 `say`；`.ps1` 存 UTF-8 BOM，PowerShell 5.1 才讀得到中文；`--dump` 的欄位名稱固定英文。
 
 **取捨**：不做主題偵測、主題系統或樣式介面、自訂顏色、第四種樣式、其他設定值；代價是每個平台多兩段繪圖程式。
 
 **Windows（Go，`CGO_ENABLED=0`、`x/sys/windows`，Linux 交叉編）**
 - 讀值：`SetupDiGetClassDevsEx(nil,"BTHLE",0,DIGCF_ALLCLASSES|DIGCF_PRESENT,…)` 列舉 `BTHLE\DEV_…` 節點，以 `SetupDiGetDeviceProperty` 讀電量、旗標 15、`FriendlyName`；屬性不存在（`ERROR_NOT_FOUND`）略過。旗標為 True 才採用。
-- HID++（`hidpp.go`／`hidpp_windows.go`，格式參照開源專案 Solaar）：只對已連線的鍵盤、滑鼠查。由裝置節點識別碼取藍牙位址，找同位址、VID `046D`、usage page `0xFF43`（輸入／輸出各 20 位元組）的 HID 介面；長報告 `0x11`、device index `0xFF`、software id `0x0D`。只送 Root.getFeature 與讀電量：依序 `0x1004`（function 1）、`0x1000`（function 0），回覆第一個位元組為百分比（0 或超過 100 視為無效）。每個請求時限 1 秒，在 UI 執行緒同步執行。Options+ 同時執行不受影響（實測）。
-- 取值順序：HID++ 讀值；讀不到時 K850、M720 顯示 `?`（標準電量不可信），其他裝置沿用標準電量（行為同改版前）。
+- HID++（`hidpp.go`／`hidpp_windows.go`，格式參照開源專案 Solaar）：只對已連線的鍵盤、滑鼠查。由裝置節點識別碼取藍牙位址，找同位址、VID `046D`、usage page `0xFF43`（輸入／輸出各 20 位元組）的 HID 介面；長報告 `0x11`、device index `0xFF`、software id `0x0D`。只送 Root.getFeature 與讀電量：依序 `0x1004`（function 1）、`0x1000`（function 0），回覆第一個位元組為百分比（0 或超過 100 視為無效；例外：`0x1000` 非放電狀態時回 0，狀態為充飽即視為 100）。每個請求時限 1 秒，在 UI 執行緒同步執行。Options+ 同時執行不受影響（實測）。
+- 取值順序：HID++ 讀值；讀不到時 K850、M720 顯示 `?`（標準電量不可信），其他裝置改用標準電量。
 - 陷阱：回傳型別可能是原始 `[]byte`（以 `%T` 在 Windows 實機確認，兩種型別都容錯）；布林真值是 `0xFF`，判斷寫「≠0」；電量只接受 0–100，超出視為讀取異常。
 - 呈現：**固定兩格**——`uID=1` 鍵盤、`uID=2` 滑鼠（Win11 的「顯示在工作列」設定只需設一次，順序固定）。連線時顯示（圖示依樣式繪製；兩種有數字的樣式 100% 畫 `F`），斷線時以 `NIM_MODIFY` 設 `NIS_HIDDEN` 隱藏（不刪除，登記保留）。同類型連兩台時顯示電量較低者。tooltip（`szTip`）放裝置名稱、百分比，以及「充電中」或「已充飽」。
-- 充電狀態：取自同一個 HID++ 電量回覆的第三個位元組，不多送請求。依 Solaar `BatteryStatus`，`0x1004` 與 `0x1000` 相同：1、2、4＝充電中，3＝充飽，其他值、回覆太短或讀取失敗＝未充電。同類型多台時取顯示中那台。此行為沒有做過實機驗證。
+- 充電狀態：取自同一個 HID++ 電量回覆的第三個位元組，不多送請求。依 Linux 核心驅動 `drivers/hid/hid-logitech-hidpp.c`：兩個 feature 都是 1、2＝充電中，3＝充飽；4 在 `0x1000` 是慢速充電（充電中），在 `0x1004` 是充電錯誤（未充電）；其他值、回覆太短或讀取失敗＝未充電；例外：`0x1000` 充電中回報電量 0 時，電量視為讀不到，充電狀態仍保留。Solaar 對兩個 feature 共用一套值（4＝慢速充電），與核心驅動不同；這裡採核心驅動，因為它依 feature 分開定義。在 Logitech 公開的 `cpg-docs` 倉庫中沒有找到 `0x1004` 的規格。同類型多台時取顯示中那台。此行為沒有做過實機驗證。
 - 每次輪詢先 `NIM_MODIFY`，失敗就 `NIM_ADD`（解決開機時工作列未就緒、explorer 重啟後圖示消失，取代 `TaskbarCreated` 處理）。每次換圖示對舊 `HICON` 呼叫 `DestroyIcon`（否則約兩週後撞 GDI 上限）。
 - 讀取失敗（列舉出錯）：鍵盤格顯示灰色 `?`，不可偽裝成全部未連線。
 - 單一執行緒：`main` 起始 `runtime.LockOSThread()`；視窗、訊息迴圈、`SetTimer`／`WM_TIMER` 同一執行緒，SetupAPI 在 `WM_TIMER` 內同步呼叫，不開 goroutine。`NOTIFYICONDATAW` 自行定義（`cbSize` 用 `unsafe.Sizeof`）。啟動先 `SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2)`，圖示尺寸用 `GetSystemMetricsForDpi(SM_CXSMICON, dpi)`。
-- 開機自動啟動：HKCU `Run` 登錄值（由安裝腳本寫入）。**右鍵選單：「樣式」子選單與「結束 blubatt」**（`TrackPopupMenu`；與 macOS .app 對等）。圖示隱藏時無法點選，結束可用 `taskkill /im blubatt.exe`。
+- 登入時自動啟動：HKCU `Run` 登錄值（由安裝腳本寫入）。**右鍵選單：「樣式」子選單與「結束 blubatt」**（`TrackPopupMenu`；與 macOS .app 對等）。圖示隱藏時無法點選，結束可用 `taskkill /im blubatt.exe`。
 - **身份資訊**：以現成工具（如 `go-winres`）把圖示、版本資訊與 manifest（`PerMonitorV2` DPI 感知）嵌入 exe，工作管理員才顯示名稱與圖示；不自己手寫資源檔格式。
 - 診斷：`--dump` 輸出純文字（供回報問題時比對；`-H=windowsgui` 無主控台，收不到輸出就另建除錯版）。
 
@@ -78,7 +78,7 @@
 ## 驗證
 
 1. Windows：Linux 交叉建置，把執行檔放到 Windows 電腦；`--dump` 比對；GUI 以互動工作階段啟動目視確認。須測：explorer 殺掉後圖示回來、DPI 下數字清楚、睡眠喚醒、開機自啟、鍵鼠 Flow 雙向切換（兩台電腦都要測）、Win11 溢位區只需設一次（隱藏再顯示是否保留）、Smart App Control 是否擋未簽章 exe、旗標 15 在切到 Mac 與休眠後的行為、回傳型別（`%T`）。
-2. macOS：在 Mac 上建置並安裝；解析測試與繪圖檢查（`macos/RenderTest.swift`）；解析測試（`macos/ParseTest.swift` 讀 `testdata/pmset/*`，比對 `*.expected`，含格式異常；CLT 無 XCTest，用會 assert 的小執行檔）在 Mac 編譯執行；各狀態（兩台、只一台、都沒連、藍牙關）目視；`PMSET` 路徑換成 `/bin/false` 時顯示 `?`；zh-TW 環境輸出格式確認；`kill -9` 後 launchd 重啟、重開機自動出現；無 Dock 圖示、無權限提示。
+2. macOS：在 Mac 上建置並安裝；繪圖檢查（`macos/RenderTest.swift`）；解析測試（`macos/ParseTest.swift` 讀 `testdata/pmset/*`，比對 `*.expected`，含格式異常；CLT 無 XCTest，用會 assert 的小執行檔）在 Mac 編譯執行；各狀態（兩台、只一台、都沒連、藍牙關）目視；環境變數 `BLUBATT_PMSET` 設成 `/bin/false` 時顯示 `?`；zh-TW 環境輸出格式確認；`kill -9` 後 launchd 重啟、重開機自動出現；無 Dock 圖示、無權限提示。
 3. 最低驗收：(1) 不開視窗即可看到連在本機的鍵盤與滑鼠電量，數字與系統設定頁一致；(2) Flow 切走後本機該裝置的圖示／文字消失、切回自動出現；(3) 無需管理員權限、閒置 CPU 近 0。
 
 ## 不做

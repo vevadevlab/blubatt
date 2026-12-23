@@ -31,7 +31,7 @@
 
 ## 樣式與語言
 
-樣式存在 `HKCU\Software\blubatt` 的 `Style`（`number`／`numberAndBar`／`battery`；沒有值＝「數字加電量條」）。選單與滑鼠停留提示的文字依 Windows 顯示語言：中文顯示繁體中文，其他一律英文。
+樣式存在 `HKCU\Software\blubatt` 的 `Style`（`number`／`numberAndBar`／`battery`；沒有值＝「數字加電量條」）。選單與滑鼠停留提示的文字依 Windows 顯示語言：中文顯示繁體中文，其他一律英文；安裝、移除腳本的訊息與錯誤文字（含 `--dump`）也是同一規則；建置腳本 `build.sh` 看執行環境的語系設定（`LC_ALL`、`LC_MESSAGES`、`LANG`）。
 
 ## 診斷
 

@@ -128,7 +128,7 @@ func drawText(img *image.RGBA, text string, size, y0, scale int) {
 	}
 }
 
-// drawNumber：改版前的外觀。方形底、數字置中；≤20% 整格紅。
+// drawNumber：「只顯示數字」樣式。方形底、數字置中；≤20% 整格紅。
 func drawNumber(img *image.RGBA, s Slot, size int) {
 	bg := bgNumber
 	switch {

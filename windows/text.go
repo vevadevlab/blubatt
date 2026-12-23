@@ -19,6 +19,17 @@ var (
 		Styles: [3]string{StyleNumber: "Number only", StyleNumberAndBar: "Number and bar", StyleBattery: "Battery graphic only"}}
 )
 
+// chinese 決定錯誤文字的語言，啟動時設定一次。
+var chinese bool
+
+// say 回傳符合系統語言的錯誤文字。
+func say(zh, en string) string {
+	if chinese {
+		return zh
+	}
+	return en
+}
+
 // textsFor 依語言標籤（如 zh-TW、en-US）選文字。
 func textsFor(tag string) texts {
 	if strings.HasPrefix(strings.ToLower(tag), "zh") {

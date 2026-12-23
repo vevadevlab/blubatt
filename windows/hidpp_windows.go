@@ -89,7 +89,7 @@ func overlappedIO(h windows.Handle, buf []byte, write bool, timeout time.Duratio
 	if s, _ := windows.WaitForSingleObject(ev, uint32(ms)); s != windows.WAIT_OBJECT_0 {
 		windows.CancelIoEx(h, ov)
 		windows.GetOverlappedResult(h, ov, n, true)
-		return 0, errors.New("逾時")
+		return 0, errors.New(say("逾時", "timed out"))
 	}
 	err = windows.GetOverlappedResult(h, ov, n, false)
 	return int(*n), err
@@ -101,27 +101,27 @@ func hidCall(h windows.Handle) hidppCall {
 		req := hidppRequest(index, function, params...)
 		deadline := time.Now().Add(hidppTimeout)
 		if _, err := overlappedIO(h, req, true, hidppTimeout); err != nil {
-			return nil, fmt.Errorf("HID++ 寫入失敗：%w", err)
+			return nil, fmt.Errorf(say("HID++ 寫入失敗：%w", "HID++ write failed: %w"), err)
 		}
 		for time.Now().Before(deadline) {
 			buf := make([]byte, hidppReportLen)
 			n, err := overlappedIO(h, buf, false, time.Until(deadline))
 			if err != nil {
-				return nil, fmt.Errorf("HID++ 讀取失敗：%w", err)
+				return nil, fmt.Errorf(say("HID++ 讀取失敗：%w", "HID++ read failed: %w"), err)
 			}
 			if data, matched, err := hidppReply(req, buf[:n]); matched {
 				return data, err
 			}
 		}
-		return nil, errors.New("HID++ 沒有回覆")
+		return nil, errors.New(say("HID++ 沒有回覆", "no HID++ reply"))
 	}
 }
 
 // readHidppBattery 找出該藍牙位址的 HID++ 介面並讀電量與充電狀態。
-func readHidppBattery(addr string) (percent, status int, err error) {
+func readHidppBattery(addr string) (percent, status int, charge Charge, err error) {
 	paths, err := windows.CM_Get_Device_Interface_List("", &guidHidInterface, windows.CM_GET_DEVICE_INTERFACE_LIST_PRESENT)
 	if err != nil {
-		return -1, -1, fmt.Errorf("列舉 HID 介面失敗：%w", err)
+		return -1, -1, ChargeNone, fmt.Errorf(say("列舉 HID 介面失敗：%w", "could not list HID interfaces: %w"), err)
 	}
 	for _, p := range paths {
 		if !isLogiPathOf(p, addr) || !isHidppInterface(p) {
@@ -129,10 +129,10 @@ func readHidppBattery(addr string) (percent, status int, err error) {
 		}
 		h, err := openHID(p, windows.GENERIC_READ|windows.GENERIC_WRITE)
 		if err != nil {
-			return -1, -1, fmt.Errorf("開啟 HID++ 介面失敗：%w", err)
+			return -1, -1, ChargeNone, fmt.Errorf(say("開啟 HID++ 介面失敗：%w", "could not open the HID++ interface: %w"), err)
 		}
 		defer windows.CloseHandle(h)
 		return hidppBattery(hidCall(h))
 	}
-	return -1, -1, errors.New("找不到 HID++ 介面")
+	return -1, -1, ChargeNone, errors.New(say("找不到 HID++ 介面", "HID++ interface not found"))
 }

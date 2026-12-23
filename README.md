@@ -22,7 +22,7 @@ blubatt 是非官方的獨立專案，與 Logitech 沒有隸屬、贊助或背�
 
 上圖由 blubatt 自己的繪圖程式碼輸出（鍵盤 80%、滑鼠 15%），不是螢幕截圖；實際大小與背景依系統而定。
 
-**狀態：0.2.0。** 讀取電量的部分在 MX Keys S、MX Anywhere 3S、K850、M720 Triathlon 四款裝置上實際使用中；其他機型沒有測過。這一版新增的三種樣式、電量條、充電狀態與英文介面有自動化測試，還沒在實機上逐項確認（見[已知限制](#已知限制)）。目前沒有預先編譯的下載檔，要[從原始碼建置](#安裝)。
+**狀態：0.2.1。** 讀取電量的部分在 MX Keys S、MX Anywhere 3S、K850、M720 Triathlon 四款裝置上實際使用中；其他機型沒有測過。三種樣式的切換、重啟程式後沿用、電池圖形樣式的停留提示與中英文選單，已在 macOS 27.3.1（MX Keys S、MX Anywhere 3S）確認；圖示在螢幕上的外觀、Windows 版的樣式與英文介面、充電狀態還沒在實機上確認（見[已知限制](#已知限制)）。目前沒有預先編譯的下載檔，要[從原始碼建置](#安裝)。
 
 ## 你會看到什麼
 
@@ -45,7 +45,7 @@ blubatt 是非官方的獨立專案，與 Logitech 沒有隸屬、贊助或背�
 
 每 15 秒更新一次。用 Logitech Flow 把鍵鼠切到另一台電腦時，這台的圖示會自動消失，切回來自動出現。
 
-選單與滑鼠停留提示的文字依系統顯示語言：中文（包含簡體中文系統）顯示繁體中文，其他一律英文。
+選單、滑鼠停留提示、腳本訊息與錯誤訊息的文字依系統顯示語言：中文（包含簡體中文系統）顯示繁體中文，其他一律英文。錯誤訊息後面附帶的 Windows 系統原文可能是英文。
 
 ## 支援範圍
 
@@ -81,14 +81,14 @@ blubatt 是非官方的獨立專案，與 Logitech 沒有隸屬、贊助或背�
 2. 建置：`bash macos/build.sh <輸出目錄>`
 3. 安裝：`bash macos/install.sh <輸出目錄>`
 
-程式會裝到 `~/Applications/`，之後開機自動啟動，不需要管理員權限。blubatt 只讀系統已有的電量資訊（另外只存你選的樣式），不需要藍牙、輔助使用等任何權限。macOS 13 以上在安裝時會跳出「已加入背景項目」的系統通知，這是開機自動啟動的正常提示。
+程式會裝到 `~/Applications/`，之後登入時自動啟動，不需要管理員權限。blubatt 只讀系統已有的電量資訊（另外只存你選的樣式），不需要藍牙、輔助使用等任何權限。macOS 13 以上在安裝時會跳出「已加入背景項目」的系統通知，這是登入時自動啟動的正常提示。
 
 ### 裝好之後
 
 - 圖示只在鍵盤或滑鼠連上這台電腦時出現。裝完什麼都沒看到，先確認裝置是用藍牙連在這台電腦上。
 - 換樣式：Windows 在圖示上按右鍵，macOS 點選單列上的電量，選「樣式」。
 - 結束程式：同一個選單裡的「結束 blubatt」。
-- 移除：Windows 執行 `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`；macOS 執行 `bash macos/uninstall.sh`。兩者都會移除程式、開機自動啟動的設定與記住的樣式。
+- 移除：Windows 執行 `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`；macOS 執行 `bash macos/uninstall.sh`。兩者都會移除程式、登入時自動啟動的設定與記住的樣式。
 
 完整步驟與驗證方式見 [windows/DEPLOY.md](windows/DEPLOY.md)、[macos/DEPLOY.md](macos/DEPLOY.md)。
 
@@ -120,9 +120,10 @@ blubatt 是非官方的獨立專案，與 Logitech 沒有隸屬、贊助或背�
 還沒驗證的：
 
 - 透過 Logi Bolt、Unifying 接收器連線的裝置（見「支援範圍」）。
-- 三種樣式、樣式選單、彩色電量條：繪圖結果與儲存值的解析有自動化測試；選單操作、重開機後沿用選擇，以及實機上的外觀，還沒逐項確認。
+- 圖示外觀與彩色電量條：繪圖結果有自動化測試，沒有逐項在實機螢幕上確認。
+- 樣式選單：macOS 上的切換與重啟程式後沿用已確認（透過系統輔助介面操作）；Windows 上的選單操作與沿用，以及兩個平台重開機後沿用，還沒確認。
 - Windows 版的充電中／已充飽：依 HID++ 回覆的狀態值判讀，沒有做過實機驗證。
-- 英文系統上的顯示：語言判斷與英文字串有自動化測試，沒有在英文顯示語言的電腦上實際看過。
+- 英文顯示：macOS 的英文選單與停留提示以啟動參數指定語言確認過；Windows 的英文介面只有自動化測試。兩個平台都沒有在英文顯示語言的電腦上實際看過。
 - K850、M720 在 Mac 上用的是系統提供的數值，可能顯示偏高。
 - MX Keys S、MX Anywhere 3S：Windows 版會先向裝置查詢（HID++），查得到就顯示那個值；這兩款的 HID++ 讀值沒有和其他來源比對過。查不到時才改用系統提供的標準電量，這個值實測與設定頁一致。
 - Windows 版每 15 秒向裝置查詢一次電量，對裝置耗電的影響沒有量測過。
@@ -135,7 +136,7 @@ blubatt 是非官方的獨立專案，與 Logitech 沒有隸屬、贊助或背�
 | 語言 | Go（純 Go，`CGO_ENABLED=0`） | Swift 單檔 AppKit |
 | 電量來源 | 以 HID++ 唯讀查詢裝置（feature `0x1004`／`0x1000`）；查不到時改用藍牙裝置的標準電量屬性 | 內建指令 `pmset -g accps` |
 | 是否連線 | 藍牙裝置的連線屬性 | 裝置有沒有出現在 `pmset` 清單 |
-| 開機自動啟動 | 目前使用者的 `Run` 登錄值 | LaunchAgent |
+| 登入時自動啟動 | 目前使用者的 `Run` 登錄值 | LaunchAgent |
 | 記住的樣式 | 登錄鍵 `HKCU\Software\blubatt` | UserDefaults（`dev.veva.blubatt`） |
 
 Windows 版採用 HID++ 的原因：K850、M720 的標準電量屬性固定回報 100，不能用。blubatt 只送出「查功能」與「讀電量」兩種請求，不送任何會改變裝置設定的指令。設計與實測紀錄見 [docs/design.md](docs/design.md)。
@@ -163,7 +164,7 @@ blubatt 由 VEVA DEV 開發與維護，免費提供。如果它對你有幫助�
 
 ## English
 
-**blubatt shows the battery level of your Logitech Bluetooth keyboard and mouse in the Windows system tray or the macOS menu bar.** No need to open Logi Options+ or system settings to check. A device that is not connected to this computer is not shown. No settings window, no notifications, no network access; it only reads the battery level and never changes device settings. Free and open source (MIT). The menu and tooltips are in Traditional Chinese on Chinese-language systems and in English on all others. The macOS install and uninstall scripts print their messages in Traditional Chinese, and so do error details in the `--dump` output; documentation other than this section is in Traditional Chinese.
+**blubatt shows the battery level of your Logitech Bluetooth keyboard and mouse in the Windows system tray or the macOS menu bar.** No need to open Logi Options+ or system settings to check. A device that is not connected to this computer is not shown. No settings window, no notifications, no network access; it only reads the battery level and never changes device settings. Free and open source (MIT). The menu, tooltips, script messages and error messages are in Traditional Chinese on Chinese-language systems and in English on all others; Windows system text appended to an error may be in English. Documentation other than this section is in Traditional Chinese.
 
 blubatt is an unofficial, independent project. It is not affiliated with, sponsored by or endorsed by Logitech.
 
@@ -183,8 +184,9 @@ Colours: the level bar is green above 40%, yellow at 21–40% and red at 20% or 
 - **Tested with** MX Keys S, MX Anywhere 3S, K850 and M720 Triathlon. Other Bluetooth keyboards and mice may show up if their name matches the built-in rules, but they are untested.
 - **Windows** (10/11, 64-bit; tested on Windows 11 only): one tray icon each for keyboard and mouse. In the two number styles `F` means 100%. `?` means the level could not be read. Hover over an icon to see the device name, the percentage and, while charging, "Charging" or "Fully charged"; in "Number and bar" the bar turns blue while charging.
 - **macOS**: keyboard and mouse in the menu bar. No charging state. In "Battery graphic only", hover to see "Keyboard" / "Mouse" and the percentage. Built and used on your own Mac; the current version builds and passes its tests on macOS 27.3.1 (Apple silicon), other versions have not been tested.
-- **Known limits:** no charging state on macOS and no low-battery notification; K850 and M720 report coarse levels on Windows (for example 50, then 20) rather than a continuous percentage; the HID++ readings that blubatt shows for MX Keys S and MX Anywhere 3S have not been checked against another source; the effect of the 15-second battery query on device battery life (Windows) has not been measured; the programs are not code-signed and there is no auto-update.
-- **Not yet checked on real hardware:** the three styles and level bars are covered by automated drawing tests, and the stored choice by parsing tests, but using the menu, keeping the choice after a restart and how the icons look on a real screen have not been checked one by one; the charging / fully charged state has not been verified on real hardware; the English interface has not been viewed on a system set to English; K850 and M720 values on macOS may read high.
+- **Known limits:** no charging state on macOS and no low-battery notification; K850 and M720 report coarse levels on Windows (for example 50, then 20) rather than a continuous percentage; the HID++ readings that blubatt shows for MX Keys S and MX Anywhere 3S have not been checked against another source; the effect of the 15-second battery query on device battery life (Windows) has not been measured; the programs are not code-signed and there is no auto-update; if two devices of the same type are connected, Windows shows the lower level while macOS lists both; sleep and wake has only been tested briefly (about 10 seconds on a Mac, 64 seconds on Windows).
+- **Checked on real hardware:** on macOS 27.3.1 with MX Keys S and MX Anywhere 3S, switching between the three styles, keeping the choice after the app is restarted, the battery-graphic tooltip, and the Chinese and English menus (English selected with a launch argument).
+- **Not yet checked on real hardware:** how the icons look on a real screen; the style menu and the English interface on Windows; keeping the choice after the computer is rebooted; the charging / fully charged state; either platform on a system whose display language is English. K850 and M720 values on macOS may read high.
 
 ### Install (build from source; there are no prebuilt downloads)
 
@@ -200,7 +202,7 @@ macOS: needs the Command Line Tools (`xcode-select --install`).
 1. `bash macos/build.sh <output folder>`
 2. `bash macos/install.sh <output folder>`
 
-`install.sh` prints one line in Traditional Chinese when it succeeds ("已安裝 blubatt…"); the battery level then appears in the menu bar as soon as a keyboard or mouse is connected.
+`install.sh` prints one line when it succeeds ("blubatt is installed…" on an English system); the battery level then appears in the menu bar as soon as a keyboard or mouse is connected.
 
 macOS 13 or later shows a "Background Items Added" notification during installation; this is the normal notice for a program that starts at login.
 

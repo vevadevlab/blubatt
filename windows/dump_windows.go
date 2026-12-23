@@ -33,7 +33,7 @@ func Dump(w io.Writer) error {
 		} else if r.HidppBattery >= 0 {
 			hidpp = fmt.Sprint(r.HidppBattery)
 		}
-		status := "-" // 未查、失敗或回覆太短
+		status := "-" // 未查、沒有狀態或回覆太短
 		if r.HidppStatus >= 0 {
 			status = fmt.Sprint(r.HidppStatus)
 		}

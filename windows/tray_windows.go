@@ -339,13 +339,13 @@ func runTray() error {
 	}
 	wc.CbSize = uint32(unsafe.Sizeof(wc))
 	if a, _, e := pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc))); a == 0 {
-		return errors.New("RegisterClassEx 失敗：" + e.Error())
+		return errors.New(say("RegisterClassEx 失敗：", "RegisterClassEx failed: ") + e.Error())
 	}
 	var e error
 	hwnd, _, e = pCreateWindowEx.Call(0, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(className)),
 		0, 0, 0, 0, 0, 0, 0, inst, 0)
 	if hwnd == 0 {
-		return errors.New("CreateWindowEx 失敗：" + e.Error())
+		return errors.New(say("CreateWindowEx 失敗：", "CreateWindowEx failed: ") + e.Error())
 	}
 	defer deleteAll()
 

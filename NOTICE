@@ -36,7 +36,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Build tool (not bundled, not distributed): go-winres (github.com/tc-hib/go-winres), used by windows/build.sh to embed the icon, version info and manifest.
 
-Protocol reference (no code copied; format facts only): the HID++ 2.0 packet layout and battery features were cross-checked against the open-source Solaar project (pwr-Solaar/Solaar, GPL-2.0).
+Protocol reference (no code copied; format facts only): the HID++ 2.0 packet layout and battery features were cross-checked against the open-source Solaar project (pwr-Solaar/Solaar, GPL-2.0). The meaning of the charging status values follows the Linux kernel driver drivers/hid/hid-logitech-hidpp.c (GPL-2.0-only).
 
 ----
 
